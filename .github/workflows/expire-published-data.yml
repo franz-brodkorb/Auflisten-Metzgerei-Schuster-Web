@@ -21,9 +21,11 @@ jobs:
       - name: Checkout website source
         uses: actions/checkout@v4
       - name: Remove expired project data
+        id: expire
         shell: bash
         run: |
           set -euo pipefail
+          echo "expired=false" >> "$GITHUB_OUTPUT"
           git fetch --quiet origin gh-pages || exit 0
           if ! git cat-file -e FETCH_HEAD:data.json 2>/dev/null; then
             exit 0
@@ -53,13 +55,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html styles.css app.js robots.txt data.json
-          git commit --quiet -m "Expire the previous project publication"
+          git commit --quiet -m "Expire the previous project publication" \
+            --trailer "Co-authored-by=Copilot <223556219+Copilot@users.noreply.github.com>"
           git push --force origin HEAD:gh-pages
+          echo "expired=true" >> "$GITHUB_OUTPUT"
       - name: Configure Pages
+        if: steps.expire.outputs.expired == 'true'
         uses: actions/configure-pages@v5
       - name: Upload expired page
+        if: steps.expire.outputs.expired == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
       - name: Deploy expired page
+        if: steps.expire.outputs.expired == 'true'
         uses: actions/deploy-pages@v4
