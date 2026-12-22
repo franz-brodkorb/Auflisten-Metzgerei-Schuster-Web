@@ -43,6 +43,11 @@ jobs:
           if [ "$(date -u +%s)" -lt "$expires_epoch" ]; then
             exit 0
           fi
+          published_sha="$(git rev-parse FETCH_HEAD)"
+          git fetch --quiet origin gh-pages
+          if [ "$(git rev-parse FETCH_HEAD)" != "$published_sha" ]; then
+            exit 0
+          fi
 
           blank_site="$RUNNER_TEMP/expired-site"
           mkdir -p "$blank_site"
