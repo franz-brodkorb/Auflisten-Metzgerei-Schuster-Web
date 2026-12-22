@@ -1,0 +1,65 @@
+name: Expire current project data
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website source
+        uses: actions/checkout@v4
+      - name: Remove expired project data
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin gh-pages || exit 0
+          if ! git cat-file -e FETCH_HEAD:data.json 2>/dev/null; then
+            exit 0
+          fi
+          expires_at="$(git show FETCH_HEAD:data.json | python3 -c 'import json,sys; print(json.load(sys.stdin).get("expiresAt") or "")')"
+          if [ -z "$expires_at" ]; then
+            exit 0
+          fi
+          expires_epoch="$(python3 - "$expires_at" <<'PY'
+          import datetime, sys
+          value = sys.argv[1].replace("Z", "+00:00")
+          print(int(datetime.datetime.fromisoformat(value).timestamp()))
+          PY
+          )"
+          if [ "$(date -u +%s)" -lt "$expires_epoch" ]; then
+            exit 0
+          fi
+
+          blank_site="$RUNNER_TEMP/expired-site"
+          mkdir -p "$blank_site"
+          cp index.html styles.css app.js robots.txt "$blank_site/"
+          printf '%s\n' '{"schemaVersion":1,"publishedAt":null,"expiresAt":null,"projectDate":null,"entries":[],"places":[]}' > "$blank_site/data.json"
+
+          git switch --orphan expire-pages
+          git rm -rf --ignore-unmatch .
+          cp "$blank_site/"* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html styles.css app.js robots.txt data.json
+          git commit --quiet -m "Expire the previous project publication"
+          git push --force origin HEAD:gh-pages
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload expired page
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy expired page
+        uses: actions/deploy-pages@v4
