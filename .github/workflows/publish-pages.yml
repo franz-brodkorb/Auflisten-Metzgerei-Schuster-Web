@@ -26,6 +26,30 @@ jobs:
           ref: gh-pages
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Validate encrypted project data
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          import binascii
+          import json
+
+          with open("data.json", encoding="utf-8") as file:
+              envelope = json.load(file)
+          if (envelope.get("schemaVersion") != 2
+                  or envelope.get("algorithm") != "AES-256-GCM"
+                  or envelope.get("kdf") != "PBKDF2-HMAC-SHA-256"
+                  or envelope.get("iterations") != 600000):
+              raise SystemExit("Refusing to publish data without the expected encryption envelope.")
+          try:
+              salt = base64.b64decode(envelope["salt"], validate=True)
+              iv = base64.b64decode(envelope["iv"], validate=True)
+              ciphertext = base64.b64decode(envelope["ciphertext"], validate=True)
+          except (KeyError, ValueError, binascii.Error) as error:
+              raise SystemExit("Refusing to publish an invalid encryption envelope.") from error
+          if len(salt) != 16 or len(iv) != 12 or len(ciphertext) <= 16:
+              raise SystemExit("Refusing to publish an incomplete encryption envelope.")
+          PY
       - name: Prepare website files
         shell: bash
         run: |

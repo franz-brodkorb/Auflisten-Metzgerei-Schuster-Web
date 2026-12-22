@@ -54,8 +54,10 @@ jobs:
 
           blank_site="$RUNNER_TEMP/expired-site"
           mkdir -p "$blank_site"
-          cp index.html styles.css app.js robots.txt "$blank_site/"
-          printf '%s\n' '{"schemaVersion":1,"publishedAt":null,"expiresAt":null,"projectDate":null,"entries":[],"places":[]}' > "$blank_site/data.json"
+          for file in index.html styles.css app.js robots.txt; do
+            git show "$published_sha:$file" > "$blank_site/$file"
+          done
+          printf '%s\n' '{"schemaVersion":2,"expiresAt":null}' > "$blank_site/data.json"
 
           git switch --orphan expire-pages
           git rm -rf --ignore-unmatch .
@@ -65,7 +67,7 @@ jobs:
           git add index.html styles.css app.js robots.txt data.json
           git commit --quiet -m "Expire the previous project publication" \
             --trailer "Co-authored-by=Copilot <223556219+Copilot@users.noreply.github.com>"
-          git push --force origin HEAD:gh-pages
+          git push --force-with-lease="refs/heads/gh-pages:$published_sha" origin HEAD:gh-pages
           echo "expired=true" >> "$GITHUB_OUTPUT"
       - name: Configure Pages
         if: steps.expire.outputs.expired == 'true'
@@ -74,7 +76,7 @@ jobs:
         if: steps.expire.outputs.expired == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ${{ runner.temp }}/expired-site
       - name: Deploy expired page
         if: steps.expire.outputs.expired == 'true'
         uses: actions/deploy-pages@v4
