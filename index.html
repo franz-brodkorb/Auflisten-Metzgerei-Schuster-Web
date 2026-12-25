@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#103b40">
+  <title>Kistenfinder · Metzgerei Schuster</title>
+  <link rel="stylesheet" href="styles.css?v=room-3">
+  <script src="app.js?v=room-2" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Kistenfinder Startseite">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span><strong>Kistenfinder</strong><small>Metzgerei Schuster</small></span>
+      </a>
+      <span class="privacy-chip"><i></i>Passwort erforderlich</span>
+    </header>
+    <section id="unlock-panel" class="unlock-panel" aria-labelledby="unlock-title">
+      <p class="eyebrow">GESCHÜTZTER ZUGRIFF</p>
+      <h1 id="unlock-title">Projektansicht freischalten</h1>
+      <p class="unlock-copy">Gib das Passwort ein, das beim Veröffentlichen des Projekts festgelegt wurde.</p>
+      <form id="unlock-form">
+        <label for="unlock-password">Passwort</label>
+        <div class="unlock-control">
+          <input id="unlock-password" type="password" autocomplete="current-password" required>
+          <button id="unlock-submit" type="submit">Freischalten</button>
+        </div>
+      </form>
+      <p id="unlock-message" class="unlock-message" role="status" aria-live="polite"></p>
+    </section>
+    <div id="app-content" hidden>
+      <section class="intro">
+        <p class="eyebrow">ABHOLUNG LEICHT GEMACHT</p>
+        <h1>Wo steht meine Kiste?</h1>
+        <p class="intro-copy">Namen eingeben und Kistennummer finden. Der passende Lagerplatz blinkt im Raumplan.</p>
+      </section>
+      <section class="search-panel" aria-label="Namen suchen">
+        <label for="name-search">Deinen Namen eingeben</label>
+        <div class="search-box">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <input id="name-search" type="search" autocomplete="off" autocapitalize="words" spellcheck="false"
+                 placeholder="Zum Beispiel: Anna Müller" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+          <button id="clear-search" class="clear-button" type="button" aria-label="Eingabe löschen" hidden>×</button>
+        </div>
+        <p id="search-hint" class="search-hint" role="status" aria-live="polite">Tippe einen Namen ein, um passende Vorschläge zu sehen.</p>
+        <ul id="suggestions" class="suggestions" role="listbox" aria-label="Namensvorschläge" hidden></ul>
+      </section>
+      <section id="result-card" class="result-card" aria-live="polite" hidden>
+        <div class="result-icon" aria-hidden="true">✓</div>
+        <div class="result-copy"><span class="result-label">DEINE KISTE</span><strong id="result-name"></strong><span id="result-location"></span></div>
+        <div class="box-number"><small>KISTE</small><strong id="result-box"></strong></div>
+      </section>
+      <section class="map-section" aria-labelledby="map-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">LAGERPLAN</p><h2 id="map-title">Finde deinen Lagerplatz</h2></div>
+          <span class="map-orientation" aria-hidden="true">⌖</span>
+        </div>
+        <div class="map-frame">
+          <svg id="room-map" class="room-map" viewBox="0 0 680 1250" role="img" aria-label="Lagerplan: Regale Ladenseite, Wurstkühlraum, Tiefkühlraum, Fleischkühlraum und Schlachtkühlraum">
+            <g id="room-layout" transform="rotate(180 340 625)">
+              <rect x="40" y="25" width="570" height="900" rx="18" class="floor"/>
+              <path d="M350 240h230M350 240v280h230" class="partition"/>
+              <path d="M45 545h305" class="aisle"/>
+              <rect x="95" y="980" width="470" height="240" rx="18" class="floor annex"/>
+              <g id="places"></g>
+            </g>
+            <text x="145" y="102" class="area-title">Schlachtkühlraum (S)</text>
+            <text x="105" y="729" class="area-title">Fleischkühlraum (F)</text>
+            <text x="105" y="900" class="area-title">Tiefkühlraum (T)</text>
+            <text x="440" y="1040" class="area-title">
+              <tspan x="440">Wurstkühlraum</tspan><tspan x="440" dy="28">(W)</tspan>
+            </text>
+            <text x="105" y="1145" class="area-title">
+              <tspan x="105">Regale</tspan><tspan x="105" dy="28">Ladenseite (R)</tspan>
+            </text>
+          </svg>
+          <div id="map-empty" class="map-empty" hidden>Der Lagerplan ist für dieses Projekt noch nicht eingerichtet.</div>
+        </div>
+        <div class="map-legend"><span><i class="legend-dot"></i>Lagerplatz</span><span><i class="legend-pulse"></i>Gesuchte Kiste</span></div>
+      </section>
+      <footer class="footer"><span id="expiry"></span><span>Vorgesehen ist nur der zuletzt veröffentlichte Projektstand.</span></footer>
+    </div>
+    <noscript><p class="notice">Bitte JavaScript aktivieren, um den Kistenfinder zu verwenden.</p></noscript>
+  </main>
+</body>
+</html>
